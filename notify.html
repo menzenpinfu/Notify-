@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>出欠通知 - Bstones</title>
+<style>
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #f0f4f8;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+  }
+  .card {
+    background: white;
+    border-radius: 16px;
+    padding: 32px 24px;
+    width: 100%;
+    max-width: 400px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+  }
+  h1 {
+    font-size: 20px;
+    color: #1a1a2e;
+    margin: 0 0 8px;
+    text-align: center;
+  }
+  .subtitle {
+    font-size: 13px;
+    color: #888;
+    text-align: center;
+    margin-bottom: 28px;
+  }
+  label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #444;
+    display: block;
+    margin-bottom: 8px;
+  }
+  .hint {
+    font-size: 12px;
+    color: #aaa;
+    margin-bottom: 6px;
+  }
+  input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    font-size: 15px;
+    box-sizing: border-box;
+    transition: border-color 0.2s;
+    letter-spacing: 1px;
+  }
+  input:focus {
+    outline: none;
+    border-color: #06C755;
+  }
+  button {
+    width: 100%;
+    padding: 14px;
+    background: #06C755;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 20px;
+    transition: background 0.2s, transform 0.1s;
+  }
+  button:hover { background: #05a847; }
+  button:active { transform: scale(0.98); }
+  button:disabled { background: #aaa; cursor: not-allowed; }
+  .result {
+    margin-top: 20px;
+    padding: 14px;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.6;
+    display: none;
+    white-space: pre-wrap;
+  }
+  .result.success {
+    background: #e8f8ee;
+    color: #1a7a3a;
+    border: 1px solid #b2dfca;
+    display: block;
+  }
+  .result.error {
+    background: #fdecea;
+    color: #b71c1c;
+    border: 1px solid #f5c6c6;
+    display: block;
+  }
+  .logo {
+    font-size: 32px;
+    text-align: center;
+    margin-bottom: 8px;
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">⚾</div>
+  <h1>出欠通知を送る</h1>
+  <p class="subtitle">Bstones 管理者専用</p>
+
+  <label>調整さんのID</label>
+  <p class="hint">例：2603EXUUDRMYUZB</p>
+  <input type="text" id="banbanId" placeholder="IDを貼り付けてください" maxlength="20">
+
+  <button id="sendBtn" onclick="sendNotify()">LINEに通知する</button>
+
+  <div class="result" id="result"></div>
+</div>
+
+<script>
+  // ★ここにGASのWebアプリURLを貼る★
+  const GAS_URL = 'YOUR_GAS_URL_HERE';
+
+  async function sendNotify() {
+    const id = document.getElementById('banbanId').value.trim();
+    const btn = document.getElementById('sendBtn');
+    const result = document.getElementById('result');
+
+    if (!id) {
+      result.className = 'result error';
+      result.textContent = '⚠️ IDを入力してください';
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = '送信中...';
+    result.className = 'result';
+
+    try {
+      const res = await fetch(`${GAS_URL}?type=notify&id=${id}`);
+      const text = await res.text();
+
+      result.className = 'result success';
+      result.textContent = '✅ 送信しました！\n\n' + text;
+    } catch (err) {
+      result.className = 'result error';
+      result.textContent = '❌ エラーが発生しました\n' + err.message;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'LINEに通知する';
+    }
+  }
+
+  // Enterキーでも送信
+  document.getElementById('banbanId').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') sendNotify();
+  });
+</script>
+</body>
+</html>
